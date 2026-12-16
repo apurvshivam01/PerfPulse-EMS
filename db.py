@@ -23,7 +23,8 @@ def get_connection():
                 database=Config.MYSQL_DB,
                 cursorclass=pymysql.cursors.DictCursor,
                 autocommit=True,
-                charset='utf8mb4'
+                charset='utf8mb4',
+                connect_timeout=5
             )
             _current_db_type = 'mysql'
             return conn, 'mysql'
@@ -33,7 +34,7 @@ def get_connection():
             # (Note: Warning can be printed during init)
     
     # SQLite connection
-    conn = sqlite3.connect(Config.SQLITE_PATH)
+    conn = sqlite3.connect(Config.SQLITE_PATH, timeout=15.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     _current_db_type = 'sqlite'

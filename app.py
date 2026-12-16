@@ -2,14 +2,23 @@ import os
 import datetime
 import re
 from functools import wraps
-from flask import Flask, render_template, request, redirect, url_for, session, flash, abort
+from flask import Flask, render_template, request, redirect, url_for, session, flash, abort, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config, calculate_performance_score, get_rating_category
 import db
 
 app = Flask(__name__)
 app.config.from_object(Config)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+# Ensure database schema and seed data exist under both WSGI (Gunicorn) and CLI execution
+with app.app_context():
+    try:
+        db.init_db()
+    except Exception as err:
+        print(f"[!] Database auto-initialization notice: {err}")
 
 # ---------------------------------------------------------
 # Authentication & Authorization Helpers
@@ -1684,6 +1693,15 @@ def github_auth():
     </html>
     """
 
+@app.route('/health')
+def health_check():
+    """Lightweight health check endpoint for production hosting platforms."""
+    try:
+        db.query_db("SELECT 1 as ok", one=True)
+        return jsonify({'status': 'ok', 'service': 'PerfPulse EMS'}), 200
+    except Exception as exc:
+        return jsonify({'status': 'error', 'detail': str(exc)}), 500
+
 # ---------------------------------------------------------
 # Error Handlers
 # ---------------------------------------------------------
@@ -1701,15 +1719,11 @@ def server_error(e):
 # ---------------------------------------------------------
 
 if __name__ == '__main__':
-    # Initialize database tables and sample data automatically on start
-    with app.app_context():
-        try:
-            db.init_db()
-        except Exception as err:
-            print(f"[!] Database auto-initialization notice: {err}")
+    port = int(os.environ.get('PORT', 5000))
+    debug_mode = os.environ.get('FLASK_DEBUG', '0').lower() in ('1', 'true', 'yes')
 
     print("\n=================================================================")
     print("  PerfPulse - Employee Performance Management System")
-    print("  Server running locally at: http://127.0.0.1:5000")
+    print(f"  Server running at: http://0.0.0.0:{port}")
     print("=================================================================\n")
-    app.run(debug=True, host='127.0.0.1', port=5000)
+    app.run(debug=debug_mode, host='0.0.0.0', port=port)

@@ -21,7 +21,7 @@ class Config:
     
     # SQLite fallback file path
     BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-    SQLITE_PATH = os.path.join(BASE_DIR, 'employee_performance.db')
+    SQLITE_PATH = os.environ.get('SQLITE_PATH', os.path.join(BASE_DIR, 'employee_performance.db'))
     
     # Performance Evaluation Weights
     WEIGHT_TASK_COMPLETION = 0.30
