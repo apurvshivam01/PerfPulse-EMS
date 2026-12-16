@@ -6,6 +6,18 @@ A modern, responsive, and full-stack **Employee Performance Management System** 
 
 ---
 
+## 🌐 Live Demo
+
+🚀 **[Open PerfPulse EMS](https://perfpulse-ems.onrender.com)**
+
+Experience PerfPulse EMS live! Explore employee management, performance tracking, dashboards, evaluations, goals, feedback, and analytics.
+
+**Deployment:**
+- **Frontend & Backend:** Render
+- **Database:** SQLite (demo configuration)
+
+---
+
 ## 📌 Project Overview
 
 **PerfPulse** enables organizations to manage employees, assign and track goals (OKRs), conduct quantitative performance reviews with weighted calculation formulas, deliver structured manager feedback, automatically categorize performance ratings, and highlight high-achieving employees on an organization-wide leaderboard.
